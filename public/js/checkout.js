@@ -1,0 +1,7 @@
+document.addEventListener('DOMContentLoaded',async()=>{
+ const form=document.getElementById('checkout-form'),msg=document.getElementById('message'),cart=getCart();
+ if(!cart.length){showMessage(msg,'Your cart is empty. Add food items before checkout.');form.querySelector('button').disabled=true;return}
+ document.getElementById('checkout-summary').innerHTML='<strong>Order summary</strong><ul>'+cart.map(x=>`<li>${escapeHtml(x.name)} × ${x.quantity} — ${money(x.price*x.quantity)}</li>`).join('')+'</ul><strong>Total: '+money(cart.reduce((s,x)=>s+x.price*x.quantity,0))+'</strong>';
+ try{const me=await request('/api/auth/me');document.getElementById('customer-name').value=me.user.name;form.elements.phone.value=me.user.phone||''}catch{showMessage(msg,'Please log in before placing an order. <a href="/login.html">Login here</a>.');form.querySelector('button').disabled=true;return}
+ form.addEventListener('submit',async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(form));try{const r=await request('/api/orders',{method:'POST',body:JSON.stringify({address:data.address,phone:data.phone,items:cart.map(x=>({id:x.id,quantity:x.quantity}))})});saveCart([]);showMessage(msg,`Order #${r.orderId} placed successfully. Total: ${money(r.total)}.`,'success');form.querySelector('button').disabled=true}catch(err){showMessage(msg,escapeHtml(err.message))}});
+});

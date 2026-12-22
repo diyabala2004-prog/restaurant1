@@ -1,0 +1,5 @@
+document.addEventListener('DOMContentLoaded',()=>{
+ const login=document.getElementById('login-form'),reg=document.getElementById('register-form');
+ login?.addEventListener('submit',async e=>{e.preventDefault();const msg=document.getElementById('message'),data=Object.fromEntries(new FormData(login));try{const r=await request('/api/auth/login',{method:'POST',body:JSON.stringify(data)});location.href=r.user.role==='admin'?'/admin.html':'/menu.html'}catch(err){showMessage(msg,escapeHtml(err.message))}});
+ reg?.addEventListener('submit',async e=>{e.preventDefault();const msg=document.getElementById('message'),data=Object.fromEntries(new FormData(reg));try{await request('/api/auth/register',{method:'POST',body:JSON.stringify(data)});location.href='/menu.html'}catch(err){showMessage(msg,escapeHtml(err.message))}});
+});

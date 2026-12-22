@@ -1,0 +1,8 @@
+function renderCart(){
+ const root=document.getElementById('cart-content'),cart=getCart();
+ if(!cart.length){root.innerHTML='<p>Your cart is empty.</p><a class="btn btn-warning" href="/menu.html">Browse menu</a>';return}
+ const total=cart.reduce((s,x)=>s+x.price*x.quantity,0);
+ root.innerHTML=cart.map(x=>`<div class="cart-row d-flex flex-wrap gap-3 justify-content-between align-items-center"><div><strong>${escapeHtml(x.name)}</strong><div class="price">${money(x.price)} each</div></div><div class="d-flex align-items-center gap-2"><button class="btn btn-outline-secondary btn-sm" data-action="minus" data-id="${x.id}">−</button><span>${x.quantity}</span><button class="btn btn-outline-secondary btn-sm" data-action="plus" data-id="${x.id}">+</button><button class="btn btn-outline-danger btn-sm" data-action="remove" data-id="${x.id}">Remove</button></div><strong>${money(x.price*x.quantity)}</strong></div>`).join('')+`<div class="text-end mt-4"><h3>Total: ${money(total)}</h3><a class="btn btn-warning btn-lg" href="/checkout.html">Checkout</a></div>`;
+ root.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{let c=getCart(),id=Number(b.dataset.id),x=c.find(y=>y.id===id);if(b.dataset.action==='plus')x.quantity++;if(b.dataset.action==='minus')x.quantity--;if(b.dataset.action==='remove'||x.quantity<=0)c=c.filter(y=>y.id!==id);else c=c.map(y=>y.id===id?x:y);saveCart(c);renderCart();updateCartCount()}));
+}
+document.addEventListener('DOMContentLoaded',renderCart);
